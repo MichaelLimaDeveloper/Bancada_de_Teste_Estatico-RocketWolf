@@ -1,0 +1,23 @@
+ATENÇÃO FOGUETEIRO!!! Instruções importantíssimas:
+
+
+OBS 1: as vezes ele pode dar "inf" mesmo estando tudo certo. é apenas um bug, reinicie o esp pelo botao "en" do esp32 q ele volta
+
+OBS 2: as vezes ele da uns valores malucos, também recomendo q reinicie o esp
+
+OBS 3: antes de tudo, já coloque o peso de tara de 5 kg q tem na bancada (em meus testes, por volta de uns 3kg já funcionava). Isso acontece por que essas células de carga industriais precisam de uma "excitação" para funcionar, n é a tara, é só um peso em cima da célula pra ela começar a marcar os valores
+
+OBS 4: todos os valores estão em GRAMAS, coloque tudo em GRAMAS (se ta em KG, converta amigo). o tempo está em ms (milissegundos) quando vc tiver o arquivo dos dados, pede p alguma ia fazer uma conversão ou pegue o gráfico do app que já vai ta em segundos
+
+OBS 5: Se eu não me engano, o código avançado não esta funcionando o modulo lora pq as conexões dele com o esp32 estão erradaa!!! a pessoa que projetou a placa fez as conexões erradas no sck (vulgo eu mesmo). Na epoca eu nao vi e agora pra concertar, tem isolar a trilha e fazer um jumper p porta certa (uma gambiarra). ou projetar uma placa nova com as conexões certas.
+
+1 - antes de colocar o valor do peso do motor no programa, coloque o motor e dps do motor colocado, vc vai e coloca a tara com o valor do peso do motor
+
+2 - após isso, coloque y para ele salvar na epromm (oq exatamente ele salva? só Deus sabe, só aceita q o programa só funciona se vc colocar y)
+
+3 - peça para alguém q colocou o motor, verificar se o led amarelo de informação de gravação do SD esta aceso
+
+4 - para parar o programa, aperte c
+
+
+BOM TESTE ESTATICO ZÉ
