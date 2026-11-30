@@ -62,7 +62,7 @@ Registros de disparos estáticos realizados com a estrutura mecânica da bancada
 
 | Teste Estático — Estrutura e Queima | Teste Estático — Ensaio em Trincheira |
 | :---: | :---: |
-| ![Teste Estático 1](images/image_7d24ae.jpg) | ![Teste Estático 2](images/image_7d2523.jpg) |
+| ![Teste Estático 1](images/image_7d24ae.png) | ![Teste Estático 2](images/image_7d2523.jpg.png) |
 
 ---
 
