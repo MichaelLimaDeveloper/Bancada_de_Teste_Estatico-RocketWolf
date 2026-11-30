@@ -60,7 +60,7 @@ O sistema conta com uma aplicação web responsiva (HTML/JS/CSS) executada diret
 
 Registros de disparos estáticos realizados com a estrutura mecânica da bancada em testes de queima de motores experimentais:
 
-| Teste Estático — Estrutura e Queima | Teste Estático — Ensaio em Trincheira |
+| Teste Estático 1 | Teste Estático 2 |
 | :---: | :---: |
 | ![Teste Estático 1](images/image_7d24ae.png) | ![Teste Estático 2](images/image_7d2523.jpg.png) |
 
