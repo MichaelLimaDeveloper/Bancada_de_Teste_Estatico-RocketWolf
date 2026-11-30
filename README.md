@@ -49,7 +49,7 @@ O sistema conta com uma aplicação web responsiva (HTML/JS/CSS) executada diret
 ![App Padrão](images/exemplo%20app%20padrao.png)
 
 **Modo Advanced — Telemetria Completa (Força, Barômetro e Acelerômetro):**
-![App Advanced](Aplicativos/exemplo%20app%20advanced.jpg)
+![App Advanced](images/exemplo%20app%20advanced.png)
 
 ---
 
