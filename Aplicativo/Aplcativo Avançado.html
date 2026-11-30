@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1218">
+<title>Teste Estático ADVANCED – Força, Barômetro e Acelerômetro</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #0f1218; color: #e6e9ef; display: flex; flex-direction: column; height: 100vh;
+  }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid #2a2f3a;
+  }
+  .head-row { display: flex; align-items: center; gap: 12px; }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .file-btn, select {
+    background: #1b2130; color: #e6e9ef; border: 1px solid #2f3747; border-radius: 8px;
+    padding: 8px 12px; font-size: 14px; cursor: pointer; font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:hover, .file-btn:hover { background: #242b3d; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .file-btn input { display: none; }
+  .check { font-size: 13px; color: #9aa3b2; display: flex; gap: 6px; align-items: center; cursor: pointer; white-space: nowrap; }
+  .check select { padding: 4px 6px; font-size: 13px; }
+
+  /* Abas de visualização */
+  .tabs { display: flex; gap: 4px; padding: 0 20px; border-bottom: 1px solid #2a2f3a; overflow-x: auto; }
+  .tab {
+    flex: 0 0 auto; background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0;
+    color: #9aa3b2; padding: 10px 14px; font-size: 14px;
+  }
+  .tab:hover { background: none; color: #e6e9ef; }
+  .tab[aria-selected="true"] { color: #4fd1c5; border-bottom-color: #4fd1c5; }
+  .only-mobile { display: none; }
+  .lbl-short { display: none; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px; padding: 14px 20px 0;
+  }
+  .card { background: #161b26; border: 1px solid #2a2f3a; border-radius: 10px; padding: 10px 14px; }
+  .card.highlight { border-color: #4fd1c5; background: #13222d; }
+  .card.wide { grid-column: span 2; }
+  .card span { display: block; font-size: 12px; color: #9aa3b2; margin-bottom: 4px; }
+  .card strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .card strong.small { font-size: 16px; }
+
+  /* Cada aba mostra só os cards do seu grupo ("Todos" mostra tudo) */
+  body.view-force .g-baro, body.view-force .g-accel,
+  body.view-baro .g-force, body.view-baro .g-accel,
+  body.view-accel .g-force, body.view-accel .g-baro { display: none; }
+
+  .main-content {
+    flex: 1; display: flex; gap: 14px; padding: 14px 20px; min-height: 0;
+  }
+  .charts { flex: 2; display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+  .cw { flex: 1; position: relative; min-height: 0; }
+  body.view-force .cw:not(.cw-force),
+  body.view-baro .cw:not(.cw-baro),
+  body.view-accel .cw:not(.cw-accel) { display: none; }
+
+  .empty {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; color: #6b7385; font-size: 13px; line-height: 1.6;
+    pointer-events: none;
+  }
+  .empty[hidden] { display: none; }
+  .empty code { color: #9aa3b2; font-family: monospace; }
+
+  /* Painel do Terminal */
+  .terminal-panel {
+    flex: 1; display: flex; flex-direction: column; background: #161b26;
+    border: 1px solid #2a2f3a; border-radius: 10px; overflow: hidden; min-width: 280px; min-height: 0;
+  }
+  .terminal-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #1f2530; border-bottom: 1px solid #2a2f3a; font-size: 13px;
+  }
+  .term-status {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: #9aa3b2; font-size: 12px;
+  }
+  .terminal-logs {
+    flex: 1; min-height: 0; padding: 10px; font-family: monospace; font-size: 12px;
+    background: #0b0d12; color: #38bdf8; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+    overscroll-behavior: contain;
+  }
+  .terminal-logs .tx { color: #a7f3d0; }
+  .terminal-logs .sys { color: #fbbf24; }
+  .terminal-input-wrap {
+    display: flex; gap: 6px; padding: 8px; margin: 0; border-top: 1px solid #2a2f3a; background: #161b26;
+  }
+  .terminal-input-wrap input[type="text"] {
+    flex: 1; min-width: 0; background: #0f1218; border: 1px solid #2f3747; border-radius: 6px;
+    color: #e6e9ef; padding: 6px 10px; font-family: monospace; font-size: 13px;
+  }
+  .terminal-input-wrap input[type="text"]:focus { outline: 1px solid #4fd1c5; }
+
+  #status { margin: 0; padding: 0 20px 10px; font-size: 13px; color: #9aa3b2; }
+
+  body:not(.mobile) .term-status { display: none; }
+  body:not(.mobile) .long { display: inline; }
+
+  /* ===================== VERSÃO MOBILE ===================== */
+  body.mobile {
+    position: fixed; top: var(--app-top, 0px); left: 0; right: 0;
+    height: 100vh; height: var(--app-h, 100dvh);
+    overflow: hidden;
+  }
+  body.mobile header {
+    flex-direction: column; align-items: stretch; gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 8px;
+  }
+  body.mobile .head-row { justify-content: space-between; }
+  body.mobile h1 { font-size: 16px; }
+  body.mobile .long { display: none; }
+  body.mobile .controls {
+    flex-wrap: nowrap; overflow-x: auto; width: 100%; min-width: 0;
+    scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 2px;
+  }
+  body.mobile .controls::-webkit-scrollbar { display: none; }
+  body.mobile .controls > * { flex: 0 0 auto; }
+  body.mobile button, body.mobile .file-btn {
+    min-height: 40px; padding: 9px 12px; white-space: nowrap; touch-action: manipulation;
+  }
+  body.mobile .check select { min-height: 36px; }
+
+  body.mobile .tabs { padding: 0 8px; gap: 0; overflow: visible; }
+  body.mobile .tab { flex: 1 1 0; min-height: 46px; font-size: 14px; padding: 10px 4px; }
+  body.mobile .only-mobile { display: block; }
+  body.mobile .only-desktop { display: none; }
+  body.mobile .lbl-full { display: none; }
+  body.mobile .lbl-short { display: inline; }
+
+  body.mobile .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 12px 0; }
+  body.mobile .card.wide-m { grid-column: span 2; }
+  body.mobile .card { padding: 8px 12px; }
+  body.mobile .card strong { font-size: 18px; }
+  body.mobile .card strong.small { font-size: 15px; }
+
+  body.mobile .main-content {
+    flex-direction: column; gap: 8px; min-height: 0;
+    padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  }
+  body.mobile .charts { flex: 1; min-height: 220px; }
+  body.mobile .terminal-panel { flex: 1; min-width: 0; min-height: 0; }
+
+  body.mobile:not(.view-terminal) #termView { display: none; }
+  body.mobile.view-terminal .charts { display: none; }
+  body.mobile.view-terminal .stats,
+  body.mobile.view-terminal #status { display: none; }
+  body.mobile #status { padding: 0 12px 6px; font-size: 12px; }
+
+  body.mobile .terminal-header { padding: 10px 12px; }
+  body.mobile .terminal-logs { font-size: 13px; }
+  body.mobile .terminal-input-wrap { padding: 8px; gap: 6px; }
+  body.mobile .terminal-input-wrap input[type="text"] {
+    min-height: 44px; font-size: 16px; padding: 10px 12px; /* 16px evita zoom automático no iOS */
+  }
+  body.mobile #termEnding { min-height: 44px; font-size: 16px; padding: 8px 6px; }
+  body.mobile #btnSend { min-height: 44px; padding: 10px 14px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <h1>Telemetria do Teste Estático</h1>
+    <button id="btnMode" type="button" aria-pressed="false">Modo mobile</button>
+  </div>
+  <div class="controls">
+    <button id="btnConnect" type="button">Conectar porta serial</button>
+    <button id="btnDisconnect" type="button" disabled>Desconectar</button>
+    <label class="file-btn">Carregar .txt<input type="file" id="fileInput" accept=".txt,.log,.csv"></label>
+    <label class="check"><input type="checkbox" id="chkAll"> Capturar tudo <span class="long">(ignorar marcador)</span></label>
+    <label class="check">Acel. em
+      <select id="selAccUnit" aria-label="Unidade do acelerômetro impressa na serial">
+        <option value="g" selected>g</option>
+        <option value="ms2">m/s²</option>
+        <option value="mg">mg</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="chkRelAlt" checked> Alt. relativa</label>
+    <button id="btnCsv" type="button">Exportar CSV</button>
+    <button id="btnPdf" type="button">Exportar PDF</button>
+    <button id="btnClear" type="button">Limpar</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" type="button" data-view="force" aria-selected="true">Força</button>
+  <button class="tab" role="tab" type="button" data-view="baro" aria-selected="false"><span class="lbl-full">Barômetro</span><span class="lbl-short">Baro</span></button>
+  <button class="tab" role="tab" type="button" data-view="accel" aria-selected="false"><span class="lbl-full">Acelerômetro</span><span class="lbl-short">Acel.</span></button>
+  <button class="tab only-desktop" role="tab" type="button" data-view="all" aria-selected="false">Todos</button>
+  <button class="tab only-mobile" role="tab" type="button" data-view="terminal" aria-selected="false">Terminal</button>
+</nav>
+
+<section class="stats">
+  <!-- Força -->
+  <div class="card g-force"><span>Força atual</span><strong id="sCur">—</strong></div>
+  <div class="card g-force highlight"><span>Força Máxima (Pico)</span><strong id="sMax">—</strong></div>
+  <div class="card g-force highlight"><span>Força Média</span><strong id="sAvg">—</strong></div>
+  <div class="card g-force"><span>Duração</span><strong id="sDur">—</strong></div>
+  <div class="card g-force wide-m"><span>Amostras</span><strong id="sN">0</strong></div>
+
+  <!-- Barômetro -->
+  <div class="card g-baro"><span>Pressão atual</span><strong id="sP">—</strong></div>
+  <div class="card g-baro"><span id="lblAlt">Altitude atual</span><strong id="sAlt">—</strong></div>
+  <div class="card g-baro highlight"><span id="lblAltMax">Altitude máx. (apogeu)</span><strong id="sAltMax">—</strong></div>
+  <div class="card g-baro"><span>Temperatura</span><strong id="sTemp">—</strong></div>
+
+  <!-- Acelerômetro -->
+  <div class="card g-accel"><span>Aceleração atual |a|</span><strong id="sAcc">—</strong></div>
+  <div class="card g-accel highlight"><span>Aceleração máx. |a|</span><strong id="sAccMax">—</strong></div>
+  <div class="card g-accel wide"><span>Eixos X / Y / Z atuais</span><strong class="small" id="sAccXYZ">—</strong></div>
+</section>
+
+<div class="main-content">
+  <div class="charts" id="chartsView">
+    <div class="cw cw-force"><canvas id="chartForce"></canvas></div>
+    <div class="cw cw-baro">
+      <canvas id="chartBaro"></canvas>
+      <div class="empty" id="emptyBaro">
+        <div>Nenhum dado do barômetro recebido ainda.<br>
+        A página procura na linha da serial campos como
+        <code>Pressao: 1013.25 hPa</code>, <code>Altitude: 12.3 m</code> e <code>Temp: 24.5</code>.</div>
+      </div>
+    </div>
+    <div class="cw cw-accel">
+      <canvas id="chartAccel"></canvas>
+      <div class="empty" id="emptyAccel">
+        <div>Nenhum dado do acelerômetro recebido ainda.<br>
+        A página procura na linha da serial campos como
+        <code>Ax: 0.01 | Ay: -0.02 | Az: 0.99</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terminal Serial -->
+  <div class="terminal-panel" id="termView">
+    <div class="terminal-header">
+      <span>Terminal Serial</span>
+      <span class="term-status" id="termStatus">Aguardando dados…</span>
+      <label class="check"><input type="checkbox" id="chkAutoScroll" checked> Rolar auto.</label>
+    </div>
+    <div class="terminal-logs" id="termLogs"></div>
+    <form class="terminal-input-wrap" id="termForm" autocomplete="off">
+      <input type="text" id="termInput"
+             placeholder="Conecte a porta para enviar comandos"
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+             enterkeyhint="send">
+      <select id="termEnding" aria-label="Finalizador da linha">
+        <option value="crlf">NL+CR</option>
+        <option value="lf" selected>NL</option>
+        <option value="cr">CR</option>
+        <option value="none">Nada</option>
+      </select>
+      <button type="submit" id="btnSend">Enviar</button>
+    </form>
+  </div>
+</div>
+
+<p id="status">Aguardando dados…</p>
+
+<script>
+// ===== Configuração =====
+const G_ACCEL = 9.80665;                             // 1 g = 9,80665 m/s²
+const G_TO_N = G_ACCEL / 1000;                       // 1 g-força (grama) = 0,00980665 N
+const MARKER = "Save this value to EEPROM address";  // início da captura
+const BAUD_RATE = 57600;
+const MAX_LOG_LINES = 2000;                          // limita o terminal para não travar no celular
+const ENDINGS = { crlf: '\r\n', lf: '\n', cr: '\r', none: '' };
+const MODE_KEY = 'forca-ui-mode';
+const SETTINGS_KEY = 'forca-ui-settings';
+const SEA_LEVEL_HPA = 1013.25;                       // referência quando a altitude NÃO é relativa
+const ACC_FACTORS = { g: 1, ms2: 1 / G_ACCEL, mg: 0.001 };   // conversão da unidade da serial para g
+
+// ===== Leitura das linhas da serial =====
+// Tudo entre os marcadores PARSER é puro (sem DOM) e tolera variações de formato:
+//   Força ...... "Tempo: 1234 ms (1.234 s) | Load_cell: 56.78 | ..."  (ou "Load_cell output val: 56.78")
+//   Barômetro .. "Pressao: 1013.25 hPa" (ou Pa/kPa/mbar), "Altitude: 12.3", "Temp: 24.5"
+//   Acelerômetro "Ax: 0.01 Ay: -0.02 Az: 0.99" (ou AccX/Accel X/Acel_X) ou "Acel: x, y, z"
+// Os campos podem vir na mesma linha da força ou em linhas separadas (usa o último "Tempo").
+// <PARSER>
+const NUM = '(-?\\d+(?:\\.\\d+)?)';
+// Tempo: o número em ms logo depois de "Tempo:" (o "(17.135 s)" que vem em seguida é ignorado).
+// Força: o número logo depois de "Load_cell:" (também aceita o formato antigo "Load_cell output val:").
+const RE_TIME  = /\bTempo\s*[:=]\s*(\d+(?:\.\d+)?)\s*ms/i;
+const RE_FORCE = /\bLoad_?cell(?:\s+output\s+val)?\s*[:=]\s*(-?\d+(?:\.\d+)?)/i;
+const RE_PRESS = new RegExp('\\b(?:press(?:ao|ão|ure)?|pres|baro|p)\\b\\s*(?:\\(([^)]*)\\))?\\s*[:=]\\s*' + NUM + '(?:\\s*(hpa|kpa|mbar|pa|bar)\\b)?', 'i');
+const RE_ALT   = new RegExp('\\b(?:altitude|altura|alt)\\b\\s*(?:\\([^)]*\\))?\\s*[:=]\\s*' + NUM, 'i');
+const RE_TEMP  = new RegExp('\\btemp(?:eratura|erature)?\\b\\s*(?:\\([^)]*\\))?\\s*[:=]\\s*' + NUM, 'i');
+const ACC_NAME = '(?:acc?el\\w*?|acc?|a)';
+const RE_ACC_AXIS = new RegExp('\\b' + ACC_NAME + '[\\s_]*([xyz])\\b\\s*(?:\\([^)]*\\))?\\s*[:=]\\s*' + NUM, 'gi');
+const RE_ACC_VEC  = new RegExp('\\bacc?el\\w*\\s*(?:\\([^)]*\\))?\\s*[:=]\\s*' + NUM + '\\s*[,;/ ]\\s*' + NUM + '\\s*[,;/ ]\\s*' + NUM, 'i');
+
+function toHpa(v, unit) {
+  const u = (unit || '').toLowerCase();
+  if (u === 'pa') return v / 100;
+  if (u === 'kpa') return v * 10;
+  if (u === 'bar') return v * 1000;
+  if (u === 'hpa' || u === 'mbar') return v;
+  return v > 2000 ? v / 100 : v;       // sem unidade: valor acima de 2000 é quase certamente Pa
+}
+
+// Altitude barométrica (fórmula padrão): h = 44330 · (1 − (P/P0)^0,1903)
+function altFromPressure(pHpa, p0Hpa) {
+  return 44330 * (1 - Math.pow(pHpa / p0Hpa, 0.1903));
+}
+
+function parseLine(line) {
+  const r = {};
+  let m;
+  if ((m = RE_TIME.exec(line))) r.ms = Number(m[1]);
+  if ((m = RE_FORCE.exec(line))) r.grams = parseFloat(m[1]);
+  if ((m = RE_PRESS.exec(line))) {
+    const unit = m[3] || ((/\b(hpa|kpa|mbar|pa|bar)\b/i.exec(m[1] || '') || [])[1]);
+    const hpa = toHpa(parseFloat(m[2]), unit);
+    if (hpa > 0) r.press = hpa;
+  }
+  if ((m = RE_ALT.exec(line))) r.alt = parseFloat(m[1]);
+  if ((m = RE_TEMP.exec(line))) r.temp = parseFloat(m[1]);
+
+  const acc = {};
+  RE_ACC_AXIS.lastIndex = 0;
+  while ((m = RE_ACC_AXIS.exec(line))) acc[m[1].toLowerCase()] = parseFloat(m[2]);
+  if (!Object.keys(acc).length && (m = RE_ACC_VEC.exec(line))) {
+    acc.x = parseFloat(m[1]); acc.y = parseFloat(m[2]); acc.z = parseFloat(m[3]);
+  }
+  if (Object.keys(acc).length) r.acc = acc;
+  return r;
+}
+// </PARSER>
+
+// ===== Estado =====
+const points = [];          // força: {x: segundos, y: newtons}
+const pressPts = [];        // pressão: {x: s, y: hPa}
+const altPts = [];          // altitude: {x: s, y: m}
+const accXPts = [], accYPts = [], accZPts = [], accMagPts = [];   // aceleração em g
+const baroRaw = [];         // amostras cruas do barômetro: {t, p (hPa), alt (m), temp (°C)}
+const accRaw = [];          // amostras cruas do acelerômetro: {t, x, y, z} na unidade da serial
+
+let capturing = false;
+let firstMs = null, lastMs = null;
+let sumN = 0, peakN = -Infinity, lastPoint = null;
+
+let refP0 = null, refAlt = null;                         // referências da altitude relativa
+let lastP = null, lastAlt = null, peakAlt = -Infinity, lastTemp = null, altCalc = false;
+let lastAcc = null, peakAcc = -Infinity;
+let accPartial = { x: null, y: null, z: null };          // eixos recebidos em linhas separadas
+let hintShown = '', sampleSeen = false;                  // avisos de diagnóstico na barra de status
+
+let renderQueued = false;
+let isMobile = false;
+let currentTab = 'force';
+
+let port = null, reader = null, writer = null, readerDone = null;
+let connected = false, disconnecting = false;
+const encoder = new TextEncoder();
+
+// ===== Elementos =====
+const $ = id => document.getElementById(id);
+const btnMode = $('btnMode');
+const btnConnect = $('btnConnect'), btnDisconnect = $('btnDisconnect');
+const fileInput = $('fileInput'), chkAll = $('chkAll');
+const selAccUnit = $('selAccUnit'), chkRelAlt = $('chkRelAlt');
+const sCur = $('sCur'), sMax = $('sMax'), sAvg = $('sAvg'), sDur = $('sDur'), sN = $('sN');
+const sP = $('sP'), sAlt = $('sAlt'), sAltMax = $('sAltMax'), sTemp = $('sTemp');
+const lblAlt = $('lblAlt'), lblAltMax = $('lblAltMax');
+const sAcc = $('sAcc'), sAccMax = $('sAccMax'), sAccXYZ = $('sAccXYZ');
+const emptyBaro = $('emptyBaro'), emptyAccel = $('emptyAccel');
+const statusEl = $('status'), termStatusEl = $('termStatus');
+const termLogs = $('termLogs'), termForm = $('termForm'), termInput = $('termInput');
+const btnSend = $('btnSend'), termEnding = $('termEnding'), chkAutoScroll = $('chkAutoScroll');
+const tabButtons = document.querySelectorAll('.tab');
+
+const fmt = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const val = (v, unit) => (v === null || !Number.isFinite(v)) ? '—' : fmt(v) + ' ' + unit;
+
+function setStatus(msg) {
+  statusEl.textContent = msg;
+  termStatusEl.textContent = msg;
+}
+
+// aviso de diagnóstico: só mexe na tela quando o texto muda (a serial chega em dezenas de linhas por segundo)
+function hint(msg) {
+  if (hintShown === msg) return;
+  hintShown = msg;
+  setStatus(msg);
+}
+
+// ===== Gráficos =====
+const THEME_DARK  = { text: '#9aa3b2', legend: '#e6e9ef', grid: '#1f2530', bg: null };
+const THEME_LIGHT = { text: '#333333', legend: '#333333', grid: '#e2e8f0', bg: '#ffffff' };
+
+const SERIES = {
+  force: {
+    yTitle: 'Força (N)',
+    datasets: [{ label: 'Força (N)', data: points, color: '#4fd1c5' }]
+  },
+  baro: {
+    yTitle: 'Pressão (hPa)', y1Title: 'Altitude (m)',
+    datasets: [
+      { label: 'Pressão (hPa)', data: pressPts, color: '#f6ad55', axis: 'y' },
+      { label: 'Altitude (m)', data: altPts, color: '#63b3ed', axis: 'y1' }
+    ]
+  },
+  accel: {
+    yTitle: 'Aceleração (g)',
+    datasets: [
+      { label: 'X (g)', data: accXPts, color: '#fc8181' },
+      { label: 'Y (g)', data: accYPts, color: '#68d391' },
+      { label: 'Z (g)', data: accZPts, color: '#63b3ed' },
+      { label: '|a| (g)', data: accMagPts, color: '#f6e05e', width: 2.2 }
+    ]
+  }
+};
+
+function buildConfig(def, theme, forPdf = false) {
+  const axis = (title, extra = {}) => ({
+    title: { display: true, text: title, color: theme.text },
+    ticks: { color: theme.text },
+    grid: { color: theme.grid },
+    ...extra
+  });
+  const scales = {
+    x: axis('Tempo (s)', { type: 'linear' }),
+    y: axis(def.yTitle, { position: 'left' })
+  };
+  if (def.y1Title) scales.y1 = axis(def.y1Title, { position: 'right', grid: { drawOnChartArea: false, color: theme.grid } });
+
+  const options = {
+    animation: false,
+    responsive: !forPdf,
+    maintainAspectRatio: false,
+    interaction: { mode: 'nearest', axis: 'x', intersect: false },
+    scales,
+    plugins: {
+      legend: { labels: { color: theme.legend } },
+      tooltip: {
+        callbacks: {
+          label: ctx => `${ctx.dataset.label}: ${fmt(ctx.parsed.y)} @ ${fmt(ctx.parsed.x)} s`
+        }
+      }
+    }
+  };
+  if (forPdf) options.devicePixelRatio = 2;
+
+  return {
+    type: 'line',
+    data: {
+      datasets: def.datasets.map(d => ({
+        label: d.label,
+        data: forPdf ? d.data.slice() : d.data,
+        parsing: false,
+        normalized: true,
+        borderColor: d.color,
+        backgroundColor: d.color,
+        borderWidth: d.width || 1.5,
+        pointRadius: 0,
+        tension: 0,
+        yAxisID: d.axis || 'y'
+      }))
+    },
+    options,
+    plugins: theme.bg ? [{
+      id: 'fundoBranco',
+      beforeDraw: c => { c.ctx.save(); c.ctx.fillStyle = theme.bg; c.ctx.fillRect(0, 0, c.width, c.height); c.ctx.restore(); }
+    }] : []
+  };
+}
+
+const charts = {
+  force: new Chart($('chartForce'), buildConfig(SERIES.force, THEME_DARK)),
+  baro:  new Chart($('chartBaro'),  buildConfig(SERIES.baro,  THEME_DARK)),
+  accel: new Chart($('chartAccel'), buildConfig(SERIES.accel, THEME_DARK))
+};
+
+// gráficos que estão na tela agora (os ocultos só são redesenhados quando aparecem)
+function visibleCharts() {
+  if (isMobile && currentTab === 'terminal') return [];
+  if (!isMobile && currentTab === 'all') return Object.values(charts);
+  return [charts[currentTab === 'baro' || currentTab === 'accel' ? currentTab : 'force']];
+}
+
+function scheduleRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    visibleCharts().forEach(c => c.update('none'));
+    updateStats();
+  });
+}
+
+function updateStats() {
+  // Força
+  const n = points.length;
+  sN.textContent = n;
+  if (!n) {
+    sCur.textContent = sMax.textContent = sAvg.textContent = sDur.textContent = '—';
+  } else {
+    sCur.textContent = fmt(lastPoint.y) + ' N';
+    sMax.textContent = fmt(peakN) + ' N';
+    sAvg.textContent = fmt(sumN / n) + ' N';
+    sDur.textContent = fmt(lastPoint.x) + ' s';
+  }
+
+  // Barômetro
+  sP.textContent = val(lastP, 'hPa');
+  sAlt.textContent = val(lastAlt, 'm');
+  sAltMax.textContent = val(peakAlt, 'm');
+  sTemp.textContent = val(lastTemp, '°C');
+  lblAlt.textContent = 'Altitude atual' + (altCalc ? ' (calc.)' : '');
+  lblAltMax.textContent = 'Altitude máx. (apogeu)' + (altCalc ? ' (calc.)' : '');
+  emptyBaro.hidden = pressPts.length > 0 || altPts.length > 0;
+
+  // Acelerômetro
+  sAcc.textContent = lastAcc ? val(lastAcc.m, 'g') : '—';
+  sAccMax.textContent = val(peakAcc, 'g');
+  sAccXYZ.textContent = lastAcc ? `${fmt(lastAcc.x)} / ${fmt(lastAcc.y)} / ${fmt(lastAcc.z)} g` : '—';
+  emptyAccel.hidden = accMagPts.length > 0;
+}
+
+// ===== Derivação das séries (barômetro e acelerômetro) =====
+// As amostras cruas ficam guardadas para poder refazer as séries quando o usuário
+// troca a unidade do acelerômetro ou liga/desliga a altitude relativa.
+function deriveBaro(s) {
+  if (s.p != null && refP0 === null) refP0 = s.p;
+  if (s.alt != null && refAlt === null) refAlt = s.alt;
+  const rel = chkRelAlt.checked;
+
+  if (s.temp != null) lastTemp = s.temp;
+  if (s.p != null) {
+    pressPts.push({ x: s.t, y: s.p });
+    lastP = s.p;
+  }
+
+  let a = null;
+  if (s.alt != null) {                       // altitude vinda do sensor/firmware
+    a = s.alt - (rel ? refAlt : 0);
+    altCalc = false;
+  } else if (s.p != null) {                  // sem altitude na serial: calcula pela pressão
+    a = altFromPressure(s.p, rel ? refP0 : SEA_LEVEL_HPA);
+    altCalc = true;
+  }
+  if (a !== null && Number.isFinite(a)) {
+    altPts.push({ x: s.t, y: a });
+    lastAlt = a;
+    if (a > peakAlt) peakAlt = a;
+  }
+}
+
+function deriveAcc(s) {
+  const k = ACC_FACTORS[selAccUnit.value] ?? 1;
+  const x = s.x * k, y = s.y * k, z = s.z * k;
+  const m = Math.hypot(x, y, z);
+  accXPts.push({ x: s.t, y: x });
+  accYPts.push({ x: s.t, y: y });
+  accZPts.push({ x: s.t, y: z });
+  accMagPts.push({ x: s.t, y: m });
+  lastAcc = { x, y, z, m };
+  if (m > peakAcc) peakAcc = m;
+}
+
+function rebuildDerived() {
+  for (const arr of [pressPts, altPts, accXPts, accYPts, accZPts, accMagPts]) arr.length = 0;
+  refP0 = refAlt = null;
+  lastP = lastAlt = lastTemp = null;
+  peakAlt = -Infinity;
+  altCalc = false;
+  lastAcc = null;
+  peakAcc = -Infinity;
+  baroRaw.forEach(deriveBaro);
+  accRaw.forEach(deriveAcc);
+  scheduleRender();
+}
+
+function resetData() {
+  points.length = 0;
+  baroRaw.length = 0;
+  accRaw.length = 0;
+  sumN = 0;
+  peakN = -Infinity;
+  lastPoint = null;
+  firstMs = lastMs = null;
+  accPartial = { x: null, y: null, z: null };
+  sampleSeen = false;
+  hintShown = '';
+  rebuildDerived();                          // zera as séries derivadas e agenda o redesenho
+}
+
+// ===== Configurações salvas (unidade do acelerômetro, altitude relativa) =====
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    if (s.accUnit && ACC_FACTORS[s.accUnit] !== undefined) selAccUnit.value = s.accUnit;
+    if (typeof s.relAlt === 'boolean') chkRelAlt.checked = s.relAlt;
+  } catch {}
+}
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ accUnit: selAccUnit.value, relAlt: chkRelAlt.checked }));
+  } catch {}
+}
+selAccUnit.addEventListener('change', () => { saveSettings(); rebuildDerived(); });
+chkRelAlt.addEventListener('change', () => { saveSettings(); rebuildDerived(); });
+
+// ===== Modo mobile / desktop =====
+function defaultMode() {
+  const touch = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  return (window.innerWidth <= 768 || touch) ? 'mobile' : 'desktop';
+}
+
+function loadMode() {
+  try {
+    const saved = localStorage.getItem(MODE_KEY);
+    if (saved === 'mobile' || saved === 'desktop') return saved;
+  } catch {}
+  return defaultMode();
+}
+
+function applyMode(mode, remember = true) {
+  isMobile = mode === 'mobile';
+  document.body.classList.toggle('mobile', isMobile);
+  btnMode.textContent = isMobile ? 'Modo desktop' : 'Modo mobile';
+  btnMode.setAttribute('aria-pressed', String(isMobile));
+  if (remember) {
+    try { localStorage.setItem(MODE_KEY, mode); } catch {}
+  }
+  // "Todos" só existe no desktop; "Terminal" como aba só existe no mobile
+  if (isMobile && currentTab === 'all') currentTab = 'force';
+  if (!isMobile && currentTab === 'terminal') currentTab = 'force';
+  setTab(currentTab);
+  fitViewport();
+}
+
+function setTab(name) {
+  currentTab = name;
+  for (const v of ['force', 'baro', 'accel', 'all', 'terminal']) {
+    document.body.classList.toggle('view-' + v, v === name);
+  }
+  tabButtons.forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === name)));
+  if (name === 'terminal') {
+    termLogs.scrollTop = termLogs.scrollHeight;
+  } else {
+    requestAnimationFrame(() => visibleCharts().forEach(c => { c.resize(); c.update('none'); }));
+  }
+  updateStats();
+}
+
+// Ajusta a área do app à parte visível da tela (quando o teclado do celular abre,
+// o campo de comando continua visível logo acima dele)
+function fitViewport() {
+  const vv = window.visualViewport;
+  const style = document.documentElement.style;
+  style.setProperty('--app-h', (vv ? vv.height : window.innerHeight) + 'px');
+  style.setProperty('--app-top', (vv ? vv.offsetTop : 0) + 'px');
+  if (chkAutoScroll.checked) termLogs.scrollTop = termLogs.scrollHeight;
+}
+
+// ===== Terminal =====
+function appendLog(text, type = 'rx') {
+  const line = document.createElement('div');
+  if (type === 'tx') {
+    line.className = 'tx';
+    line.textContent = `> ${text}`;
+  } else if (type === 'sys') {
+    line.className = 'sys';
+    line.textContent = text;
+  } else {
+    line.textContent = text;
+  }
+  termLogs.appendChild(line);
+  while (termLogs.childElementCount > MAX_LOG_LINES) termLogs.firstElementChild.remove();
+  if (chkAutoScroll.checked) termLogs.scrollTop = termLogs.scrollHeight;
+}
+
+function setConnectedUI(on) {
+  btnConnect.disabled = on;
+  btnDisconnect.disabled = !on;
+  termInput.placeholder = on ? 'Digite um comando…' : 'Conecte a porta para enviar comandos';
+}
+
+// ===== Processamento de linhas =====
+function processLine(line) {
+  appendLog(line, 'rx');
+
+  if (line.includes(MARKER)) {          // novo ensaio começa aqui
+    resetData();
+    capturing = true;
+    setStatus('Marcador recebido. Aguardando dados…');
+    return;
+  }
+
+  const r = parseLine(line);
+  const hasData = r.grams != null || r.press != null || r.alt != null || r.temp != null || r.acc;
+
+  if (!(capturing || chkAll.checked)) {
+    if (hasData) hint('Estão chegando dados, mas o marcador de início não apareceu. Marque "Capturar tudo" para plotar mesmo assim.');
+    return;
+  }
+  if (!hasData) {
+    if (/Tempo:/i.test(line)) hint('Linha com "Tempo:" não reconhecida: ' + line.slice(0, 90));
+    return;
+  }
+  if (!sampleSeen) { sampleSeen = true; hint('Capturando dados…'); }
+
+  // eixo do tempo compartilhado: campos sem "Tempo:" na linha usam o último tempo visto
+  if (r.ms != null) {
+    if (firstMs === null) firstMs = r.ms;
+    lastMs = r.ms;
+  }
+  const t = lastMs === null ? 0 : (lastMs - firstMs) / 1000;
+
+  if (r.grams != null) {
+    const newtons = r.grams * G_TO_N;
+    const point = { x: t, y: newtons };
+    points.push(point);
+    lastPoint = point;
+    sumN += newtons;
+    if (newtons > peakN) peakN = newtons;
+  }
+
+  if (r.press != null || r.alt != null || r.temp != null) {
+    const s = { t, p: r.press ?? null, alt: r.alt ?? null, temp: r.temp ?? null };
+    baroRaw.push(s);
+    deriveBaro(s);
+  }
+
+  if (r.acc) {
+    Object.assign(accPartial, r.acc);
+    // a amostra fecha quando chega o eixo Z (ou os três eixos na mesma linha)
+    if (r.acc.z !== undefined && accPartial.x !== null && accPartial.y !== null) {
+      const s = { t, x: accPartial.x, y: accPartial.y, z: accPartial.z };
+      accRaw.push(s);
+      deriveAcc(s);
+    }
+  }
+
+  scheduleRender();
+}
+
+// ===== Porta serial (Web Serial API) =====
+async function connectSerial() {
+  if (!('serial' in navigator)) {
+    alert('Web Serial não é suportado neste navegador/dispositivo. Use Chrome ou Edge no computador. Você ainda pode usar "Carregar .txt".');
+    return;
+  }
+  if (connected) return;
+
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: BAUD_RATE });
+  } catch (err) {
+    port = null;
+    // NotFoundError = o usuário fechou a janela de escolha da porta
+    if (err.name !== 'NotFoundError') setStatus('Erro: ' + err.message);
+    return;
+  }
+
+  connected = true;
+  setConnectedUI(true);
+  setStatus('Conectado. Aguardando marcador…');
+
+  writer = port.writable.getWriter();
+
+  const decoder = new TextDecoderStream();
+  readerDone = port.readable.pipeTo(decoder.writable).catch(() => {});
+  reader = decoder.readable.getReader();
+
+  let buffer = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += value;
+      let idx;
+      while ((idx = buffer.indexOf('\n')) >= 0) {
+        processLine(buffer.slice(0, idx).replace(/\r$/, ''));
+        buffer = buffer.slice(idx + 1);
+      }
+    }
+  } catch (err) {
+    setStatus('Erro na leitura: ' + err.message);
+  } finally {
+    await disconnectSerial();
+  }
+}
+
+async function disconnectSerial() {
+  if (!connected || disconnecting) return;
+  disconnecting = true;
+
+  try { await reader?.cancel(); } catch {}
+  try { await readerDone; } catch {}
+  try { reader?.releaseLock(); } catch {}
+  try { writer?.releaseLock(); } catch {}
+  try { await port?.close(); } catch {}
+
+  reader = writer = readerDone = port = null;
+  connected = false;
+  disconnecting = false;
+
+  setConnectedUI(false);
+  setStatus('Desconectado. ' + countsText());
+}
+
+function countsText() {
+  return `${points.length} amostras de força, ${baroRaw.length} de barômetro, ${accRaw.length} de acelerômetro.`;
+}
+
+async function sendCommand() {
+  const cmd = termInput.value;
+  if (!cmd) return;
+
+  if (!connected || !writer) {
+    appendLog('Conecte a porta serial antes de enviar comandos.', 'sys');
+    return;
+  }
+
+  const payload = cmd + ENDINGS[termEnding.value];
+  try {
+    await writer.write(encoder.encode(payload));
+    appendLog(cmd, 'tx');
+    termInput.value = '';
+  } catch (err) {
+    appendLog(`[Erro ao enviar]: ${err.message}`, 'sys');
+  }
+  termInput.focus();   // mantém o teclado aberto para o próximo comando
+}
+
+// ===== Eventos do terminal =====
+termForm.addEventListener('submit', e => {
+  e.preventDefault();          // Enter no teclado ou botão Enviar
+  sendCommand();
+});
+
+// Evita que o botão Enviar tire o foco do campo (o teclado não fecha ao enviar)
+btnSend.addEventListener('mousedown', e => e.preventDefault());
+
+// Tocar em qualquer parte da barra de comando abre o teclado
+termForm.addEventListener('click', e => {
+  if (e.target.closest('select, button')) return;
+  termInput.focus();
+});
+
+btnConnect.addEventListener('click', connectSerial);
+btnDisconnect.addEventListener('click', disconnectSerial);
+
+// ===== Abas e modo =====
+btnMode.addEventListener('click', () => applyMode(isMobile ? 'desktop' : 'mobile'));
+tabButtons.forEach(b => b.addEventListener('click', () => setTab(b.dataset.view)));
+
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', fitViewport);
+  visualViewport.addEventListener('scroll', fitViewport);
+}
+window.addEventListener('resize', fitViewport);
+
+// ===== Carregar arquivo de log =====
+fileInput.addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const text = await file.text();
+  resetData();
+  capturing = false;
+  for (const line of text.split(/\r?\n/)) processLine(line);
+  scheduleRender();
+  setStatus(`Arquivo "${file.name}" carregado: ${countsText()}` + (points.length ? '' : ' ' + hintShown));
+  fileInput.value = '';
+});
+
+// ===== Exportar CSV =====
+// Uma linha por instante de tempo; colunas só para os sensores que enviaram dados.
+$('btnCsv').addEventListener('click', () => {
+  const tempPts = baroRaw.filter(s => s.temp != null).map(s => ({ x: s.t, y: s.temp }));
+  const cols = [
+    ['forca_N', points, 5],
+    ['pressao_hPa', pressPts, 3],
+    ['altitude_m', altPts, 3],
+    ['temperatura_C', tempPts, 2],
+    ['acel_x_g', accXPts, 5],
+    ['acel_y_g', accYPts, 5],
+    ['acel_z_g', accZPts, 5],
+    ['acel_mag_g', accMagPts, 5]
+  ].filter(c => c[1].length).map(([name, arr, dec]) => {
+    const map = new Map();
+    for (const p of arr) map.set(p.x.toFixed(3), p.y.toFixed(dec));
+    return { name, map };
+  });
+  if (!cols.length) return alert('Não há dados para exportar.');
+
+  const keys = new Set();
+  cols.forEach(c => c.map.forEach((_, k) => keys.add(k)));
+  const sorted = [...keys].sort((a, b) => a - b);
+
+  const rows = ['tempo_s;' + cols.map(c => c.name).join(';')];
+  for (const k of sorted) rows.push(k + ';' + cols.map(c => c.map.get(k) ?? '').join(';'));
+
+  const onlyForce = cols.length === 1 && cols[0].name === 'forca_N';
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = onlyForce ? 'forca_x_tempo.csv' : 'telemetria_teste_estatico.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+// ===== Exportar PDF =====
+// Cada gráfico é redesenhado fora da tela, com tema claro, para não depender da aba aberta.
+function chartImage(key) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1000;
+  canvas.height = 513;                       // mesma proporção da área do PDF (269 × 138 mm)
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-99999px;top:0;width:1000px;height:513px;';
+  holder.appendChild(canvas);
+  document.body.appendChild(holder);
+  const c = new Chart(canvas, buildConfig(SERIES[key], THEME_LIGHT, true));
+  const img = c.toBase64Image('image/png', 1);
+  c.destroy();
+  holder.remove();
+  return img;
+}
+
+$('btnPdf').addEventListener('click', () => {
+  const hasForce = points.length > 0;
+  const hasBaro = pressPts.length > 0 || altPts.length > 0;
+  const hasAcc = accMagPts.length > 0;
+  if (!hasForce && !hasBaro && !hasAcc) return alert('Não há dados para exportar.');
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  let first = true;
+
+  const page = (title, stats, key) => {
+    if (!first) doc.addPage();
+    first = false;
+
+    doc.setFontSize(18);
+    doc.setTextColor(20, 20, 20);
+    doc.text(title, 14, 16);
+
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    doc.text(`Data do Relatório: ${new Date().toLocaleString('pt-BR')}`, 14, 22);
+
+    doc.setFillColor(245, 247, 250);
+    doc.roundedRect(14, 26, 269, 14, 1.5, 1.5, 'F');
+
+    doc.setFontSize(10);
+    doc.setTextColor(50, 50, 50);
+    const step = 269 / stats.length;
+    stats.forEach((s, i) => doc.text(s, 20 + i * step, 34.5));
+
+    doc.addImage(chartImage(key), 'PNG', 14, 44, 269, 138);
+  };
+
+  if (hasForce) {
+    page('Relatório de Ensaio - Força (N) × Tempo', [
+      `Força Atual: ${fmt(lastPoint.y)} N`,
+      `Pico: ${fmt(peakN)} N`,
+      `Média: ${fmt(sumN / points.length)} N`,
+      `Duração: ${fmt(lastPoint.x)} s`,
+      `Amostras: ${points.length}`
+    ], 'force');
+  }
+
+  if (hasBaro) {
+    const calc = altCalc ? ' (calc.)' : '';
+    page('Relatório de Ensaio - Barômetro × Tempo', [
+      `Pressão atual: ${val(lastP, 'hPa')}`,
+      `Altitude atual${calc}: ${val(lastAlt, 'm')}`,
+      `Altitude máx.${calc}: ${val(peakAlt, 'm')}`,
+      `Temperatura: ${val(lastTemp, '°C')}`
+    ], 'baro');
+  }
+
+  if (hasAcc) {
+    page('Relatório de Ensaio - Acelerômetro × Tempo', [
+      `|a| atual: ${val(lastAcc.m, 'g')}`,
+      `|a| máx.: ${val(peakAcc, 'g')}`,
+      `X / Y / Z atuais: ${fmt(lastAcc.x)} / ${fmt(lastAcc.y)} / ${fmt(lastAcc.z)} g`
+    ], 'accel');
+  }
+
+  doc.save('relatorio_telemetria_teste_estatico.pdf');
+});
+
+$('btnClear').addEventListener('click', () => {
+  resetData();
+  termLogs.innerHTML = '';
+  capturing = false;
+  setStatus('Dados limpos.');
+});
+
+// ===== Inicialização =====
+loadSettings();
+updateStats();
+setConnectedUI(false);
+applyMode(loadMode(), false);
+if (!('serial' in navigator)) {
+  setStatus('Web Serial indisponível neste navegador. Use "Carregar .txt" para analisar um log.');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1218">
+<title>Teste Estático PADRÃO – Força (N) × Tempo</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #0f1218; color: #e6e9ef; display: flex; flex-direction: column; height: 100vh;
+  }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid #2a2f3a;
+  }
+  .head-row { display: flex; align-items: center; gap: 12px; }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .file-btn, select {
+    background: #1b2130; color: #e6e9ef; border: 1px solid #2f3747; border-radius: 8px;
+    padding: 8px 12px; font-size: 14px; cursor: pointer; font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:hover, .file-btn:hover { background: #242b3d; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .file-btn input { display: none; }
+  .check { font-size: 13px; color: #9aa3b2; display: flex; gap: 6px; align-items: center; cursor: pointer; white-space: nowrap; }
+
+  /* Abas (só aparecem no modo mobile) */
+  .tabs { display: none; }
+  .tab {
+    background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0;
+    color: #9aa3b2; padding: 10px 8px; font-size: 14px;
+  }
+  .tab:hover { background: none; }
+  .tab[aria-selected="true"] { color: #4fd1c5; border-bottom-color: #4fd1c5; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px; padding: 14px 20px 0;
+  }
+  .card { background: #161b26; border: 1px solid #2a2f3a; border-radius: 10px; padding: 10px 14px; }
+  .card.highlight { border-color: #4fd1c5; background: #13222d; }
+  .card span { display: block; font-size: 12px; color: #9aa3b2; margin-bottom: 4px; }
+  .card strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  .main-content {
+    flex: 1; display: flex; gap: 14px; padding: 14px 20px; min-height: 0;
+  }
+  .chart-wrap { flex: 2; position: relative; min-height: 0; }
+
+  /* Painel do Terminal */
+  .terminal-panel {
+    flex: 1; display: flex; flex-direction: column; background: #161b26;
+    border: 1px solid #2a2f3a; border-radius: 10px; overflow: hidden; min-width: 280px; min-height: 0;
+  }
+  .terminal-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #1f2530; border-bottom: 1px solid #2a2f3a; font-size: 13px;
+  }
+  .term-status {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: #9aa3b2; font-size: 12px;
+  }
+  .terminal-logs {
+    flex: 1; min-height: 0; padding: 10px; font-family: monospace; font-size: 12px;
+    background: #0b0d12; color: #38bdf8; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+    overscroll-behavior: contain;
+  }
+  .terminal-logs .tx { color: #a7f3d0; }
+  .terminal-logs .sys { color: #fbbf24; }
+  .terminal-input-wrap {
+    display: flex; gap: 6px; padding: 8px; margin: 0; border-top: 1px solid #2a2f3a; background: #161b26;
+  }
+  .terminal-input-wrap input[type="text"] {
+    flex: 1; min-width: 0; background: #0f1218; border: 1px solid #2f3747; border-radius: 6px;
+    color: #e6e9ef; padding: 6px 10px; font-family: monospace; font-size: 13px;
+  }
+  .terminal-input-wrap input[type="text"]:focus { outline: 1px solid #4fd1c5; }
+
+  #status { margin: 0; padding: 0 20px 10px; font-size: 13px; color: #9aa3b2; }
+
+  body:not(.mobile) .term-status { display: none; }
+  body:not(.mobile) .long { display: inline; }
+
+  /* ===================== VERSÃO MOBILE ===================== */
+  body.mobile {
+    position: fixed; top: var(--app-top, 0px); left: 0; right: 0;
+    height: 100vh; height: var(--app-h, 100dvh);
+    overflow: hidden;
+  }
+  body.mobile header {
+    flex-direction: column; align-items: stretch; gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 8px;
+  }
+  body.mobile .head-row { justify-content: space-between; }
+  body.mobile h1 { font-size: 16px; }
+  body.mobile .long { display: none; }
+  body.mobile .controls {
+    flex-wrap: nowrap; overflow-x: auto; width: 100%; min-width: 0;
+    scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 2px;
+  }
+  body.mobile .controls::-webkit-scrollbar { display: none; }
+  body.mobile .controls > * { flex: 0 0 auto; }
+  body.mobile button, body.mobile .file-btn {
+    min-height: 40px; padding: 9px 12px; white-space: nowrap; touch-action: manipulation;
+  }
+
+  body.mobile .tabs {
+    display: grid; grid-template-columns: 1fr 1fr; padding: 0 12px;
+    border-bottom: 1px solid #2a2f3a;
+  }
+  body.mobile .tab { min-height: 46px; font-size: 15px; }
+
+  body.mobile .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 12px 0; }
+  body.mobile .stats .card:last-child { grid-column: span 2; }
+  body.mobile .card { padding: 8px 12px; }
+  body.mobile .card strong { font-size: 18px; }
+
+  body.mobile .main-content {
+    flex-direction: column; gap: 8px; min-height: 0;
+    padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  }
+  body.mobile .chart-wrap { flex: 1; min-height: 220px; }
+  body.mobile .terminal-panel { flex: 1; min-width: 0; min-height: 0; }
+
+  body.mobile.tab-chart #termView { display: none; }
+  body.mobile.tab-terminal #chartView { display: none; }
+  body.mobile.tab-terminal .stats,
+  body.mobile.tab-terminal #status { display: none; }
+  body.mobile #status { padding: 0 12px 6px; font-size: 12px; }
+
+  body.mobile .terminal-header { padding: 10px 12px; }
+  body.mobile .terminal-logs { font-size: 13px; }
+  body.mobile .terminal-input-wrap { padding: 8px; gap: 6px; }
+  body.mobile .terminal-input-wrap input[type="text"] {
+    min-height: 44px; font-size: 16px; padding: 10px 12px; /* 16px evita zoom automático no iOS */
+  }
+  body.mobile #termEnding { min-height: 44px; font-size: 16px; padding: 8px 6px; }
+  body.mobile #btnSend { min-height: 44px; padding: 10px 14px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <h1>Força (N) × Tempo</h1>
+    <button id="btnMode" type="button" aria-pressed="false">Modo mobile</button>
+  </div>
+  <div class="controls">
+    <button id="btnConnect" type="button">Conectar porta serial</button>
+    <button id="btnDisconnect" type="button" disabled>Desconectar</button>
+    <label class="file-btn">Carregar .txt<input type="file" id="fileInput" accept=".txt,.log,.csv"></label>
+    <label class="check"><input type="checkbox" id="chkAll"> Capturar tudo <span class="long">(ignorar marcador)</span></label>
+    <button id="btnCsv" type="button">Exportar CSV</button>
+    <button id="btnPdf" type="button">Exportar PDF</button>
+    <button id="btnClear" type="button">Limpar</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab" id="tabChart" role="tab" type="button" aria-selected="true">Gráfico</button>
+  <button class="tab" id="tabTerm" role="tab" type="button" aria-selected="false">Terminal Serial</button>
+</nav>
+
+<section class="stats">
+  <div class="card"><span>Força atual</span><strong id="sCur">—</strong></div>
+  <div class="card highlight"><span>Força Máxima (Pico)</span><strong id="sMax">—</strong></div>
+  <div class="card highlight"><span>Força Média</span><strong id="sAvg">—</strong></div>
+  <div class="card"><span>Duração</span><strong id="sDur">—</strong></div>
+  <div class="card"><span>Amostras</span><strong id="sN">0</strong></div>
+</section>
+
+<div class="main-content">
+  <div class="chart-wrap" id="chartView"><canvas id="chart"></canvas></div>
+
+  <!-- Terminal Serial -->
+  <div class="terminal-panel" id="termView">
+    <div class="terminal-header">
+      <span>Terminal Serial</span>
+      <span class="term-status" id="termStatus">Aguardando dados…</span>
+      <label class="check"><input type="checkbox" id="chkAutoScroll" checked> Rolar auto.</label>
+    </div>
+    <div class="terminal-logs" id="termLogs"></div>
+    <form class="terminal-input-wrap" id="termForm" autocomplete="off">
+      <input type="text" id="termInput"
+             placeholder="Conecte a porta para enviar comandos"
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+             enterkeyhint="send">
+      <select id="termEnding" aria-label="Finalizador da linha">
+        <option value="crlf">NL+CR</option>
+        <option value="lf" selected>NL</option>
+        <option value="cr">CR</option>
+        <option value="none">Nada</option>
+      </select>
+      <button type="submit" id="btnSend">Enviar</button>
+    </form>
+  </div>
+</div>
+
+<p id="status">Aguardando dados…</p>
+
+<script>
+// ===== Configuração =====
+const G_TO_N = 9.80665 / 1000;                       // 1 g-força = 0,00980665 N
+const MARKER = "Save this value to EEPROM address";  // início da captura
+const LINE_RE = /Tempo:\s*(\d+)\s*ms\s*\|\s*Load_cell output val:\s*(-?\d+(?:\.\d+)?)/;
+const BAUD_RATE = 57600;
+const MAX_LOG_LINES = 2000;                          // limita o terminal para não travar no celular
+const ENDINGS = { crlf: '\r\n', lf: '\n', cr: '\r', none: '' };
+const MODE_KEY = 'forca-ui-mode';
+
+// ===== Estado =====
+const points = [];          // {x: segundos, y: newtons}
+let capturing = false;
+let firstMs = null;
+let sumN = 0;
+let peakN = -Infinity;
+let lastPoint = null;
+let renderQueued = false;
+
+let isMobile = false;
+let currentTab = 'chart';
+
+let port = null, reader = null, writer = null, readerDone = null;
+let connected = false, disconnecting = false;
+const encoder = new TextEncoder();
+
+// ===== Elementos =====
+const $ = id => document.getElementById(id);
+const btnMode = $('btnMode');
+const tabChart = $('tabChart'), tabTerm = $('tabTerm');
+const btnConnect = $('btnConnect'), btnDisconnect = $('btnDisconnect');
+const fileInput = $('fileInput'), chkAll = $('chkAll');
+const sCur = $('sCur'), sMax = $('sMax'), sAvg = $('sAvg'), sDur = $('sDur'), sN = $('sN');
+const statusEl = $('status'), termStatusEl = $('termStatus');
+const termLogs = $('termLogs'), termForm = $('termForm'), termInput = $('termInput');
+const btnSend = $('btnSend'), termEnding = $('termEnding'), chkAutoScroll = $('chkAutoScroll');
+
+const fmt = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+function setStatus(msg) {
+  statusEl.textContent = msg;
+  termStatusEl.textContent = msg;
+}
+
+// ===== Gráfico =====
+const chart = new Chart($('chart'), {
+  type: 'line',
+  data: {
+    datasets: [{
+      label: 'Força (N)',
+      data: points,
+      parsing: false,
+      normalized: true,
+      borderColor: '#4fd1c5',
+      backgroundColor: '#4fd1c5',
+      borderWidth: 1.5,
+      pointRadius: 0,
+      tension: 0
+    }]
+  },
+  options: {
+    animation: false,
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'nearest', axis: 'x', intersect: false },
+    scales: {
+      x: {
+        type: 'linear',
+        title: { display: true, text: 'Tempo (s)', color: '#9aa3b2' },
+        ticks: { color: '#9aa3b2' },
+        grid: { color: '#1f2530' }
+      },
+      y: {
+        title: { display: true, text: 'Força (N)', color: '#9aa3b2' },
+        ticks: { color: '#9aa3b2' },
+        grid: { color: '#1f2530' }
+      }
+    },
+    plugins: {
+      legend: { labels: { color: '#e6e9ef' } },
+      tooltip: {
+        callbacks: {
+          label: ctx => `${fmt(ctx.parsed.y)} N @ ${fmt(ctx.parsed.x)} s`
+        }
+      }
+    }
+  }
+});
+
+function scheduleRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    // com a aba do terminal aberta no celular, o gráfico está oculto: não precisa redesenhar
+    if (!(isMobile && currentTab === 'terminal')) chart.update('none');
+    updateStats();
+  });
+}
+
+function updateStats() {
+  const n = points.length;
+  sN.textContent = n;
+  if (!n) {
+    sCur.textContent = sMax.textContent = sAvg.textContent = sDur.textContent = '—';
+    return;
+  }
+  sCur.textContent = fmt(lastPoint.y) + ' N';
+  sMax.textContent = fmt(peakN) + ' N';
+  sAvg.textContent = fmt(sumN / n) + ' N';
+  sDur.textContent = fmt(lastPoint.x) + ' s';
+}
+
+function resetData() {
+  points.length = 0;
+  sumN = 0;
+  peakN = -Infinity;
+  lastPoint = null;
+  firstMs = null;
+  scheduleRender();
+}
+
+// ===== Modo mobile / desktop =====
+function defaultMode() {
+  const touch = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  return (window.innerWidth <= 768 || touch) ? 'mobile' : 'desktop';
+}
+
+function loadMode() {
+  try {
+    const saved = localStorage.getItem(MODE_KEY);
+    if (saved === 'mobile' || saved === 'desktop') return saved;
+  } catch {}
+  return defaultMode();
+}
+
+function applyMode(mode, remember = true) {
+  isMobile = mode === 'mobile';
+  document.body.classList.toggle('mobile', isMobile);
+  btnMode.textContent = isMobile ? 'Modo desktop' : 'Modo mobile';
+  btnMode.setAttribute('aria-pressed', String(isMobile));
+  if (remember) {
+    try { localStorage.setItem(MODE_KEY, mode); } catch {}
+  }
+  setTab(currentTab);
+  fitViewport();
+}
+
+function setTab(name) {
+  currentTab = name;
+  document.body.classList.toggle('tab-chart', name === 'chart');
+  document.body.classList.toggle('tab-terminal', name === 'terminal');
+  tabChart.setAttribute('aria-selected', String(name === 'chart'));
+  tabTerm.setAttribute('aria-selected', String(name === 'terminal'));
+  if (name === 'chart') {
+    requestAnimationFrame(() => { chart.resize(); chart.update('none'); });
+  } else {
+    termLogs.scrollTop = termLogs.scrollHeight;
+  }
+}
+
+// Ajusta a área do app à parte visível da tela (quando o teclado do celular abre,
+// o campo de comando continua visível logo acima dele)
+function fitViewport() {
+  const vv = window.visualViewport;
+  const style = document.documentElement.style;
+  style.setProperty('--app-h', (vv ? vv.height : window.innerHeight) + 'px');
+  style.setProperty('--app-top', (vv ? vv.offsetTop : 0) + 'px');
+  if (chkAutoScroll.checked) termLogs.scrollTop = termLogs.scrollHeight;
+}
+
+// ===== Terminal =====
+function appendLog(text, type = 'rx') {
+  const line = document.createElement('div');
+  if (type === 'tx') {
+    line.className = 'tx';
+    line.textContent = `> ${text}`;
+  } else if (type === 'sys') {
+    line.className = 'sys';
+    line.textContent = text;
+  } else {
+    line.textContent = text;
+  }
+  termLogs.appendChild(line);
+  while (termLogs.childElementCount > MAX_LOG_LINES) termLogs.firstElementChild.remove();
+  if (chkAutoScroll.checked) termLogs.scrollTop = termLogs.scrollHeight;
+}
+
+function setConnectedUI(on) {
+  btnConnect.disabled = on;
+  btnDisconnect.disabled = !on;
+  termInput.placeholder = on ? 'Digite um comando…' : 'Conecte a porta para enviar comandos';
+}
+
+// ===== Processamento de linhas =====
+function processLine(line) {
+  appendLog(line, 'rx');
+
+  if (line.includes(MARKER)) {          // novo ensaio começa aqui
+    resetData();
+    capturing = true;
+    return;
+  }
+  if (!(capturing || chkAll.checked)) return;
+
+  const m = LINE_RE.exec(line);
+  if (!m) return;
+
+  const ms = Number(m[1]);
+  const grams = parseFloat(m[2]);
+  const newtons = grams * G_TO_N;
+
+  if (firstMs === null) firstMs = ms;
+  const point = { x: (ms - firstMs) / 1000, y: newtons };
+
+  points.push(point);
+  lastPoint = point;
+  sumN += newtons;
+  if (newtons > peakN) peakN = newtons;
+
+  scheduleRender();
+}
+
+// ===== Porta serial (Web Serial API) =====
+async function connectSerial() {
+  if (!('serial' in navigator)) {
+    alert('Web Serial não é suportado neste navegador/dispositivo. Use Chrome ou Edge no computador. Você ainda pode usar "Carregar .txt".');
+    return;
+  }
+  if (connected) return;
+
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: BAUD_RATE });
+  } catch (err) {
+    port = null;
+    // NotFoundError = o usuário fechou a janela de escolha da porta
+    if (err.name !== 'NotFoundError') setStatus('Erro: ' + err.message);
+    return;
+  }
+
+  connected = true;
+  setConnectedUI(true);
+  setStatus('Conectado. Aguardando marcador…');
+
+  writer = port.writable.getWriter();
+
+  const decoder = new TextDecoderStream();
+  readerDone = port.readable.pipeTo(decoder.writable).catch(() => {});
+  reader = decoder.readable.getReader();
+
+  let buffer = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += value;
+      let idx;
+      while ((idx = buffer.indexOf('\n')) >= 0) {
+        processLine(buffer.slice(0, idx).replace(/\r$/, ''));
+        buffer = buffer.slice(idx + 1);
+      }
+    }
+  } catch (err) {
+    setStatus('Erro na leitura: ' + err.message);
+  } finally {
+    await disconnectSerial();
+  }
+}
+
+async function disconnectSerial() {
+  if (!connected || disconnecting) return;
+  disconnecting = true;
+
+  try { await reader?.cancel(); } catch {}
+  try { await readerDone; } catch {}
+  try { reader?.releaseLock(); } catch {}
+  try { writer?.releaseLock(); } catch {}
+  try { await port?.close(); } catch {}
+
+  reader = writer = readerDone = port = null;
+  connected = false;
+  disconnecting = false;
+
+  setConnectedUI(false);
+  setStatus('Desconectado. ' + points.length + ' amostras.');
+}
+
+async function sendCommand() {
+  const cmd = termInput.value;
+  if (!cmd) return;
+
+  if (!connected || !writer) {
+    appendLog('Conecte a porta serial antes de enviar comandos.', 'sys');
+    return;
+  }
+
+  const payload = cmd + ENDINGS[termEnding.value];
+  try {
+    await writer.write(encoder.encode(payload));
+    appendLog(cmd, 'tx');
+    termInput.value = '';
+  } catch (err) {
+    appendLog(`[Erro ao enviar]: ${err.message}`, 'sys');
+  }
+  termInput.focus();   // mantém o teclado aberto para o próximo comando
+}
+
+// ===== Eventos do terminal =====
+termForm.addEventListener('submit', e => {
+  e.preventDefault();          // Enter no teclado ou botão Enviar
+  sendCommand();
+});
+
+// Evita que o botão Enviar tire o foco do campo (o teclado não fecha ao enviar)
+btnSend.addEventListener('mousedown', e => e.preventDefault());
+
+// Tocar em qualquer parte da barra de comando abre o teclado
+termForm.addEventListener('click', e => {
+  if (e.target.closest('select, button')) return;
+  termInput.focus();
+});
+
+btnConnect.addEventListener('click', connectSerial);
+btnDisconnect.addEventListener('click', disconnectSerial);
+
+// ===== Abas e modo =====
+btnMode.addEventListener('click', () => applyMode(isMobile ? 'desktop' : 'mobile'));
+tabChart.addEventListener('click', () => setTab('chart'));
+tabTerm.addEventListener('click', () => setTab('terminal'));
+
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', fitViewport);
+  visualViewport.addEventListener('scroll', fitViewport);
+}
+window.addEventListener('resize', fitViewport);
+
+// ===== Carregar arquivo de log =====
+fileInput.addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const text = await file.text();
+  resetData();
+  capturing = false;
+  for (const line of text.split(/\r?\n/)) processLine(line);
+  scheduleRender();
+  setStatus(`Arquivo "${file.name}" carregado: ${points.length} amostras.`);
+  fileInput.value = '';
+});
+
+// ===== Exportar CSV =====
+$('btnCsv').addEventListener('click', () => {
+  if (!points.length) return alert('Não há dados para exportar.');
+  const rows = ['tempo_s;forca_N'];
+  for (const p of points) rows.push(`${p.x.toFixed(3)};${p.y.toFixed(5)}`);
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'forca_x_tempo.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+// ===== Exportar PDF =====
+$('btnPdf').addEventListener('click', async () => {
+  if (!points.length) return alert('Não há dados para exportar.');
+
+  // o gráfico precisa estar visível para ser capturado
+  if (isMobile && currentTab !== 'chart') {
+    setTab('chart');
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+  chart.resize();
+
+  const origXColor = chart.options.scales.x.ticks.color;
+  const origYColor = chart.options.scales.y.ticks.color;
+  const origXTitle = chart.options.scales.x.title.color;
+  const origYTitle = chart.options.scales.y.title.color;
+  const origLegend = chart.options.plugins.legend.labels.color;
+  const origXGrid = chart.options.scales.x.grid.color;
+  const origYGrid = chart.options.scales.y.grid.color;
+
+  chart.options.scales.x.ticks.color = '#333333';
+  chart.options.scales.y.ticks.color = '#333333';
+  chart.options.scales.x.title.color = '#333333';
+  chart.options.scales.y.title.color = '#333333';
+  chart.options.plugins.legend.labels.color = '#333333';
+  chart.options.scales.x.grid.color = '#e2e8f0';
+  chart.options.scales.y.grid.color = '#e2e8f0';
+  chart.update();
+
+  const imgData = chart.toBase64Image('image/png', 1);
+
+  chart.options.scales.x.ticks.color = origXColor;
+  chart.options.scales.y.ticks.color = origYColor;
+  chart.options.scales.x.title.color = origXTitle;
+  chart.options.scales.y.title.color = origYTitle;
+  chart.options.plugins.legend.labels.color = origLegend;
+  chart.options.scales.x.grid.color = origXGrid;
+  chart.options.scales.y.grid.color = origYGrid;
+  chart.update();
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+  doc.setFontSize(18);
+  doc.setTextColor(20, 20, 20);
+  doc.text('Relatório de Ensaio - Força (N) × Tempo', 14, 16);
+
+  doc.setFontSize(10);
+  doc.setTextColor(100, 100, 100);
+  doc.text(`Data do Relatório: ${new Date().toLocaleString('pt-BR')}`, 14, 22);
+
+  doc.setFillColor(245, 247, 250);
+  doc.roundedRect(14, 26, 269, 14, 1.5, 1.5, 'F');
+
+  doc.setFontSize(10);
+  doc.setTextColor(50, 50, 50);
+  doc.text(`Força Atual: ${fmt(lastPoint.y)} N`, 20, 34.5);
+  doc.text(`Pico: ${fmt(peakN)} N`, 75, 34.5);
+  doc.text(`Média: ${fmt(sumN / points.length)} N`, 130, 34.5);
+  doc.text(`Duração: ${fmt(lastPoint.x)} s`, 185, 34.5);
+  doc.text(`Amostras: ${points.length}`, 235, 34.5);
+
+  doc.addImage(imgData, 'PNG', 14, 44, 269, 138);
+
+  doc.save('relatorio_forca_tempo.pdf');
+});
+
+$('btnClear').addEventListener('click', () => {
+  resetData();
+  termLogs.innerHTML = '';
+  capturing = false;
+  setStatus('Dados limpos.');
+});
+
+// ===== Inicialização =====
+updateStats();
+setConnectedUI(false);
+applyMode(loadMode(), false);
+if (!('serial' in navigator)) {
+  setStatus('Web Serial indisponível neste navegador. Use "Carregar .txt" para analisar um log.');
+}
+</script>
+</body>
+</html>
