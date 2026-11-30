@@ -1,0 +1,250 @@
+
+=== Receptor iniciado (log no SD) ===
+Initializing LoRa...
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+
+=== Receptor iniciado (log no SD) ===
+Initializing LoRa...
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
+LoRa initialization failed! Verifique a ligacao do RA-01.
+[Diagnostico] RegVersion lido: 0xFF
+[Diagnostico] Sem resposta do modulo. Confira SCK, MISO, MOSI, NSS,
+[Diagnostico] RESET, alimentacao 3,3 V (nunca 5 V) e GND.
