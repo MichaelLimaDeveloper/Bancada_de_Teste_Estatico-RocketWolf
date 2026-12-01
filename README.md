@@ -45,7 +45,7 @@ O sistema conta com uma aplicação web responsiva (HTML/JS/CSS) executada diret
 
 ### Capturas de Tela da Aplicação (são exemplos, não são resultados dos nossos motores):
 
-**Modo Padrão — **Análise de Disparo Completo: Curva de Empuxo e Calibração Serial:**
+**Modo Padrão — Análise de Disparo Completo: Curva de Empuxo e Calibração Serial:**
 ![App Padrão](images/exemplo%20app%20padrao.png)
 
 **Modo Advanced — Telemetria Completa (Força, Barômetro e Acelerômetro):**
