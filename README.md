@@ -43,7 +43,7 @@ O sistema conta com uma aplicação web responsiva (HTML/JS/CSS) executada diret
 * **Terminal Serial Integrado:** Permite enviar comandos de tara (`t`), recalibração (`r` / `c`) e salvar fatores de calibração diretamente na memória EEPROM do ESP32.
 * **Exportação de Dados:** Geração rápida de relatórios em **PDF** e planilhas **CSV** para pós-processamento.
 
-### Capturas de Tela da Aplicação
+### Capturas de Tela da Aplicação (são exemplos, não são resultados dos nossos motores):
 
 **Modo Padrão — **Análise de Disparo Completo: Curva de Empuxo e Calibração Serial:**
 ![App Padrão](images/exemplo%20app%20padrao.png)
