@@ -3,8 +3,8 @@
 //   MAX6675 nº 1 SCK -> D4, CS -> D5, SO -> D6
 //   MAX6675 nº 2 SCK -> D9, CS -> D8, SO -> D7
 //   MAX6675 VCC -> 5V, GND -> GND (os dois módulos)
-//   Cartão SD MISO -> D12, MOSI -> D11, CS -> D2, CLK -> D13
-//   LED (gravando) -> D3
+//   Cartão SD MISO -> D12, MOSI -> D11, CS -> D3, CLK -> D13
+//   LED (gravando) -> D2
 // Não precisa de biblioteca externa.
 
 #include <SPI.h>
